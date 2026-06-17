@@ -22,6 +22,7 @@
 #include "simple_ftl.h"
 #include "kv_ftl.h"
 #include "dma.h"
+#include "nvmev_iommu.h"
 
 /****************************************************************
  * Memory Layout
@@ -634,8 +635,12 @@ static int NVMeV_init(void)
 		}
 	}
 
-	if (!NVMEV_PCI_INIT(nvmev_vdev)) {
+	if (!NVMEV_IOMMU_INIT()) {
 		goto ret_err;
+	}
+
+	if (!NVMEV_PCI_INIT(nvmev_vdev)) {
+		goto ret_err_iommu;
 	}
 
 	__print_perf_configs();
@@ -649,6 +654,8 @@ static int NVMeV_init(void)
 
 	return 0;
 
+ret_err_iommu:
+	NVMEV_IOMMU_FINAL();
 ret_err:
 	VDEV_FINALIZE(nvmev_vdev);
 	return -EIO;
@@ -682,6 +689,7 @@ static void NVMeV_exit(void)
 	}
 
 	VDEV_FINALIZE(nvmev_vdev);
+	NVMEV_IOMMU_FINAL();
 
 	NVMEV_INFO("Virtual NVMe device closed\n");
 }

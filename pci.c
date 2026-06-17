@@ -536,7 +536,7 @@ static void PCI_MSIXCAP_SETTINGS(struct pci_msix_cap *msixcap)
 	msixcap->mtab.tbir = 0;
 	msixcap->mtab.to = 0x400;
 
-	msixcap->mpba.pbao = 0x1000;
+	msixcap->mpba.pbao = 0x500;
 	msixcap->mpba.pbir = 0;
 }
 
